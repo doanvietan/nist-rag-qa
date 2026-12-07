@@ -1,0 +1,4 @@
+config,retriever,generator,target_doc_hit_rate,valid_citation_rate,citation_precision,technical_grounding,reference_overlap_f1,avg_retrieval_ms,avg_generation_ms,avg_total_ms
+bm25 + extractive,bm25,extractive,0.8333,1.0,0.9833,0.9393,0.1062,2.4,0.3,13.9
+hybrid_rerank + extractive,hybrid_rerank,extractive,1.0,1.0,1.0,0.9436,0.1208,1112.8,1.0,1820.0
+hybrid_rerank + local_hf,hybrid_rerank,local_hf,1.0,0.0,0.0,0.3915,0.2212,723.9,32122.3,32846.5

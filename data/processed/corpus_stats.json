@@ -1,0 +1,77 @@
+{
+  "documents": [
+    {
+      "doc_id": "NIST_CSF_2.0",
+      "code": "NIST CSWP 29",
+      "short_name": "NIST CSF 2.0",
+      "year": 2024,
+      "num_pages": 32,
+      "extracted_pages": 32,
+      "total_chars": 66515,
+      "detected_headings": 28
+    },
+    {
+      "doc_id": "NIST_SP_800_207",
+      "code": "NIST SP 800-207",
+      "short_name": "NIST SP 800-207 (Zero Trust)",
+      "year": 2020,
+      "num_pages": 59,
+      "extracted_pages": 59,
+      "total_chars": 144257,
+      "detected_headings": 89
+    },
+    {
+      "doc_id": "NIST_SP_800_61r3",
+      "code": "NIST SP 800-61 Rev. 3",
+      "short_name": "NIST SP 800-61r3 (Incident Response)",
+      "year": 2025,
+      "num_pages": 48,
+      "extracted_pages": 48,
+      "total_chars": 101220,
+      "detected_headings": 147
+    },
+    {
+      "doc_id": "NIST_SP_800_63B",
+      "code": "NIST SP 800-63B",
+      "short_name": "NIST SP 800-63B (Authentication)",
+      "year": 2017,
+      "num_pages": 80,
+      "extracted_pages": 80,
+      "total_chars": 188064,
+      "detected_headings": 137
+    },
+    {
+      "doc_id": "NIST_AI_100_1",
+      "code": "NIST AI 100-1",
+      "short_name": "NIST AI RMF 1.0",
+      "year": 2023,
+      "num_pages": 48,
+      "extracted_pages": 48,
+      "total_chars": 105200,
+      "detected_headings": 64
+    }
+  ],
+  "strategies": {
+    "fixed": {
+      "num_chunks": 1044,
+      "avg_char_len": 698.0,
+      "chunk_size": 700,
+      "overlap": 120,
+      "path": "chunks_fixed.jsonl"
+    },
+    "recursive": {
+      "num_chunks": 1114,
+      "avg_char_len": 615.3,
+      "chunk_size": 850,
+      "overlap": 150,
+      "path": "chunks_recursive.jsonl"
+    },
+    "structure": {
+      "num_chunks": 1111,
+      "avg_char_len": 598.3,
+      "chunk_size": 900,
+      "overlap": 150,
+      "path": "chunks_structure.jsonl"
+    }
+  }
+}

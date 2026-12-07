@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIST Standards RAG &amp; Information Retrieval Lab</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">NIST · RAG</div>
+        <div>
+          <h1>Hệ Thống Hỏi Đáp Tiêu Chuẩn NIST &amp; Nghiên Cứu Truy Xuất Thông Tin</h1>
+          <p class="subtitle">Nghiên cứu đánh giá 8 kỹ thuật IR (Lexical, Dense, Hybrid, Cross-Encoder Rerank) trên 5 chuẩn NIST chính thức</p>
+        </div>
+      </div>
+      <div class="status-pill" id="health-pill">Đang kết nối...</div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="qa" role="tab" aria-selected="true">💬 Hỏi đáp NIST RAG</button>
+      <button class="tab" data-tab="compare" role="tab" aria-selected="false">🔬 So sánh IR trực tiếp</button>
+      <button class="tab" data-tab="benchmark" role="tab" aria-selected="false">📊 Thực nghiệm &amp; Biểu đồ</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: RAG Q&A -->
+    <section id="tab-qa" class="panel active">
+      <div class="card query-card">
+        <div class="card-head">
+          <h2>Đặt câu hỏi về tiêu chuẩn NIST (Tiếng Việt hoặc Tiếng Anh)</h2>
+          <span class="hint">Hệ thống tự động nhận diện ngôn ngữ và trích dẫn đúng tài liệu, mục &amp; số trang NIST</span>
+        </div>
+
+        <div class="sample-chips" id="qa-samples">
+          <button class="chip" data-q="Sáu chức năng cốt lõi của khung an ninh mạng NIST CSF 2.0 gồm những gì?">CSF 2.0 — 6 chức năng cốt lõi</button>
+          <button class="chip" data-q="Các thành phần logic cốt lõi (PE, PA, PEP) trong kiến trúc Zero Trust NIST SP 800-207 hoạt động như thế nào?">SP 800-207 — PE, PA, PEP</button>
+          <button class="chip" data-q="Ba mức độ đảm bảo xác thực AAL1, AAL2 và AAL3 trong NIST SP 800-63B khác nhau như thế nào?">SP 800-63B — AAL1/AAL2/AAL3</button>
+          <button class="chip" data-q="Tại sao không nên gửi mã xác thực một lần qua tin nhắn điện thoại khi cần mức bảo mật cao?">Thuần Việt — Rủi ro SMS OTP</button>
+          <button class="chip" data-q="Sự khác nhau giữa khả năng giải thích và khả năng diễn giải trong các hệ thống trí tuệ nhân tạo là gì?">AI RMF 1.0 — Giải thích vs Diễn giải</button>
+          <button class="chip" data-q="How does NIST SP 800-61r3 map incident response activities such as RS.MA, RS.AN, and RS.MI to CSF 2.0?">EN — SP 800-61r3 Incident Response</button>
+        </div>
+
+        <form id="qa-form">
+          <textarea id="qa-input" rows="3" placeholder="Nhập câu hỏi về NIST CSF 2.0, Zero Trust (SP 800-207), Incident Response (SP 800-61r3), Authentication (SP 800-63B), hoặc AI RMF 1.0..."></textarea>
+
+          <div class="controls-grid">
+            <label class="ctrl">
+              <span>Kỹ thuật truy xuất (Retriever)</span>
+              <select id="qa-method"></select>
+            </label>
+            <label class="ctrl">
+              <span>Bộ sinh câu trả lời (Generator)</span>
+              <select id="qa-backend"></select>
+            </label>
+            <label class="ctrl">
+              <span>Lọc tài liệu NIST</span>
+              <select id="qa-doc-filter">
+                <option value="">Tất cả 5 tiêu chuẩn NIST</option>
+              </select>
+            </label>
+            <label class="ctrl ctrl-small">
+              <span>Top-K ngữ cảnh: <strong id="qa-topk-val">5</strong></span>
+              <input type="range" id="qa-topk" min="2" max="8" value="5" />
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="qa-submit">Truy xuất &amp; Trả lời</button>
+            <span class="note" id="qa-note">Mẹo: Chọn <strong>Grounded Extractive</strong> để phản hồi tức thì (&lt;0.2s) hoặc <strong>Local LLM (Qwen2.5)</strong> để sinh câu trả lời tự nhiên bằng tiếng Việt/Anh.</span>
+          </div>
+        </form>
+      </div>
+
+      <div id="qa-result" class="hidden">
+        <div class="card answer-card">
+          <div class="answer-header">
+            <h3>Câu trả lời có căn cứ</h3>
+            <div class="badges" id="qa-meta-badges"></div>
+          </div>
+          <div id="qa-fallback-banner" class="banner-warn hidden"></div>
+          <div id="qa-answer-body" class="answer-body"></div>
+          <div class="metrics-strip" id="qa-metrics-strip"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Bằng chứng trích dẫn từ tiêu chuẩn NIST</h3>
+            <span class="hint">Sắp xếp theo thứ hạng truy xuất (nhấn vào thẻ để xem đầy đủ)</span>
+          </div>
+          <div id="qa-sources" class="sources-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIDE-BY-SIDE IR LAB -->
+    <section id="tab-compare" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Phòng thí nghiệm so sánh trực tiếp các kỹ thuật truy xuất (IR Lab)</h2>
+          <span class="hint">Quan sát trực tiếp sự khác biệt giữa Lexical (BM25), Dense đơn ngữ, Dense đa ngôn ngữ và Hybrid + Rerank</span>
+        </div>
+
+        <div class="sample-chips" id="cmp-samples">
+          <button class="chip" data-q="Làm thế nào để ngăn chặn người dùng đặt mật khẩu yếu hoặc mật khẩu từng bị lộ trong các vụ rò rỉ dữ liệu?">Thuần Việt: Chặn mật khẩu yếu/rò rỉ</button>
+          <button class="chip" data-q="Vì sao mô hình bảo mật chu vi mạng truyền thống không còn đủ an toàn khi nhân viên làm việc từ xa và sử dụng đám mây?">Thuần Việt: Hạn chế bảo mật chu vi</button>
+          <button class="chip" data-q="What are the roles of Policy Engine (PE), Policy Administrator (PA), and Policy Enforcement Point (PEP) in NIST SP 800-207?">EN-Exact: PE / PA / PEP</button>
+          <button class="chip" data-q="How should an authentication system protect against attackers guessing passwords through automated online login attempts?">EN-Semantic: Online guessing throttling</button>
+        </div>
+
+        <form id="cmp-form">
+          <div class="cmp-input-row">
+            <input type="text" id="cmp-input" placeholder="Nhập truy vấn để so sánh song song các bộ truy xuất..." />
+            <select id="cmp-topk">
+              <option value="3">Top 3</option>
+              <option value="5" selected>Top 5</option>
+            </select>
+            <button type="submit" class="btn-primary" id="cmp-submit">So sánh ngay</button>
+          </div>
+          <div class="method-checkboxes" id="cmp-methods"></div>
+        </form>
+      </div>
+
+      <div id="cmp-results" class="compare-grid"></div>
+    </section>
+
+    <!-- TAB 3: BENCHMARK DASHBOARD -->
+    <section id="tab-benchmark" class="panel">
+      <div id="bench-loading" class="card">Đang tải dữ liệu thực nghiệm...</div>
+      <div id="bench-content" class="hidden">
+        <div class="kpi-grid" id="bench-kpis"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Bảng 1: So sánh hiệu năng 8 kỹ thuật truy xuất (Structure-Aware Chunking, 48 truy vấn)</h3>
+            <span class="hint">Giá trị tốt nhất mỗi cột được tô đậm màu xanh</span>
+          </div>
+          <div class="table-wrap">
+            <table id="bench-overall-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Bảng 2: Phân tích nDCG@10 theo 4 nhóm truy vấn (Đơn ngữ Anh vs Xuyên ngôn ngữ Việt → Anh)</h3>
+          </div>
+          <div class="table-wrap">
+            <table id="bench-category-table"></table>
+          </div>
+        </div>
+
+        <div class="card" id="rag-eval-card">
+          <div class="card-head">
+            <h3>Bảng 3: Đánh giá End-to-End hệ thống RAG (12 câu hỏi đa ngôn ngữ)</h3>
+          </div>
+          <div class="table-wrap">
+            <table id="bench-rag-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Biểu đồ thực nghiệm &amp; Nghiên cứu Ablation</h3>
+            <span class="hint">Nhấn vào biểu đồ để phóng to</span>
+          </div>
+          <div class="figures-grid" id="bench-figures"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Bộ dữ liệu tiêu chuẩn NIST chính thức (5 ấn phẩm từ nvlpubs.nist.gov)</h3>
+          </div>
+          <div class="table-wrap">
+            <table id="bench-corpus-table"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')">
+    <img id="lightbox-img" alt="Biểu đồ phóng to" />
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
